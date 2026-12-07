@@ -1,0 +1,11 @@
+.snakemake/
+results/
+resources/
+logs/
+*.fastq.gz
+*.fq.gz
+*.sh.installer
+Miniforge3-*.sh
+.env
+__pycache__/
+.pytest_cache/

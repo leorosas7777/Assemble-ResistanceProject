@@ -1,0 +1,20 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  lint-dryrun:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+      - name: snakefmt
+        run: snakefmt --check workflow/
+      - name: lint
+        run: snakemake --lint -s workflow/Snakefile
+      - name: dry-run
+        run: snakemake -n -s workflow/Snakefile

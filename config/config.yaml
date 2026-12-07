@@ -1,0 +1,5 @@
+samples: config/samples.tsv
+outdir: results
+dbs:
+  amrfinder: resources/amrfinder_db
+  mlst_scheme: kpneumoniae

@@ -1,0 +1,11 @@
+name: p2-amr
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - snakemake>=9
+  - snakefmt
+  - pytest
+  - psycopg>=3
+  - pandas

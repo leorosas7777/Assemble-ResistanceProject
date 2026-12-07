@@ -1,0 +1,13 @@
+configfile: "config/config.yaml"
+
+
+include: "rules/qc.smk"
+include: "rules/assembly.smk"
+include: "rules/amr.smk"
+include: "rules/typing.smk"
+include: "rules/db.smk"
+
+
+rule all:
+    input:
+        [],
