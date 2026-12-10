@@ -1,5 +1,6 @@
-samples: config/samples.tsv
+samples: config/samples_dev.tsv
 outdir: results
 dbs:
   amrfinder: resources/amrfinder_db
   mlst_scheme: kpneumoniae
+mem_gb: 4

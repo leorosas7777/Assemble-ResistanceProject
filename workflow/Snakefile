@@ -1,4 +1,12 @@
+import pandas as pd
+
+
 configfile: "config/config.yaml"
+
+
+samples = pd.read_csv(config["samples"], sep="\t", dtype=str)
+SAMPLES = samples["sample_id"].tolist()
+OUTDIR = config["outdir"]
 
 
 include: "rules/qc.smk"
@@ -10,4 +18,4 @@ include: "rules/db.smk"
 
 rule all:
     input:
-        [],
+        expand(OUTDIR + "/assembly/{sample}/contigs.fa", sample=SAMPLES),
