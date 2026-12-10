@@ -13,9 +13,13 @@ include: "rules/qc.smk"
 include: "rules/assembly.smk"
 include: "rules/amr.smk"
 include: "rules/typing.smk"
+include: "rules/report.smk"
 include: "rules/db.smk"
 
 
 rule all:
     input:
-        expand(OUTDIR + "/assembly/{sample}/contigs.fa", sample=SAMPLES),
+        OUTDIR + "/multiqc/multiqc_report.html",
+        OUTDIR + "/amr/amrfinder_all.tsv",
+        OUTDIR + "/mlst/mlst_all.tsv",
+        OUTDIR + "/kleborate",
