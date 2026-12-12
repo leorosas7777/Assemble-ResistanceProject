@@ -9,6 +9,7 @@ SELECT t.sample_id,
        string_agg(DISTINCT h.element_symbol, ', ')
          FILTER (WHERE h.drug_subclass ILIKE '%CARBAPENEM%') AS carbapenemasas
 FROM typing t
+JOIN corrida_actual c ON c.run_id = t.run_id
 LEFT JOIN amrfinder_hits h
        ON h.sample_id = t.sample_id AND h.run_id = t.run_id
 GROUP BY t.sample_id, t.species, t.st, t.k_locus,

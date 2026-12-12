@@ -6,6 +6,7 @@ SELECT t.k_locus,
        round(avg(x.genes_amr), 1)  AS prom_genes_amr,
        bool_or(x.tiene_carbapenemasa) AS carbapenemasa
 FROM typing t
+JOIN corrida_actual c ON c.run_id = t.run_id
 JOIN LATERAL (
     SELECT count(*) FILTER (WHERE h.element_type = 'AMR') AS genes_amr,
            bool_or(h.drug_subclass ILIKE '%CARBAPENEM%')  AS tiene_carbapenemasa
