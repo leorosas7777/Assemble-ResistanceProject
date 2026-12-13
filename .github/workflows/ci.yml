@@ -45,6 +45,9 @@ jobs:
           mkdir -p data/raw
           cp tests/data/TEST_1.fastq.gz tests/data/TEST_2.fastq.gz data/raw/
 
+      - name: Instalar conda para el despliegue de entornos
+        run: micromamba install -y -n p2-amr -c conda-forge conda
+
       - name: Pipeline hasta deteccion de AMR
         run: |
           snakemake -s workflow/Snakefile --configfile config/config_test.yaml \
