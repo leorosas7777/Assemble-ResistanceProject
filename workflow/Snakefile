@@ -1,4 +1,6 @@
 import os
+
+from snakemake import __version__ as SMK_VERSION
 import pandas as pd
 
 

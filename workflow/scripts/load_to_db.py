@@ -87,11 +87,12 @@ def main():
     ap.add_argument("--genomes", required=True, help="carpeta con los .fna")
     ap.add_argument("--db-dir", required=True)
     ap.add_argument("--label", default=None)
+    ap.add_argument("--snakemake-version", default=None)
     ap.add_argument("--touch", default=None)
     a = ap.parse_args()
 
     label = a.label or sh("git rev-parse --short HEAD", "sin-git")
-    smk = sh("snakemake --version", None)
+    smk = a.snakemake_version or sh("snakemake --version", None)
     dbv = None
     latest = Path(a.db_dir) / "latest"
     if latest.exists():

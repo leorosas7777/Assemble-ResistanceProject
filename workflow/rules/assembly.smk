@@ -49,5 +49,7 @@ rule rename_assembly:
         f"{OUTDIR}/genomes/{{sample}}.fna",
     log:
         "logs/rename_assembly/{sample}.log",
+    conda:
+        "../envs/base.yaml"
     shell:
         "cp {input} {output} 2> {log}"

@@ -35,6 +35,8 @@ rule amr_summary:
         tsv=f"{OUTDIR}/amr/amrfinder_all.tsv",
     log:
         "logs/amr_summary.log",
+    conda:
+        "../envs/base.yaml"
     shell:
         "( head -1 {input.tsvs[0]} > {output.tsv}; "
         "for f in {input.tsvs}; do tail -n +2 $f >> {output.tsv}; done ) 2> {log}"

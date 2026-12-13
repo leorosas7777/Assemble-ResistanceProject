@@ -18,6 +18,8 @@ rule mlst_summary:
         tsv=f"{OUTDIR}/mlst/mlst_all.tsv",
     log:
         "logs/mlst_summary.log",
+    conda:
+        "../envs/base.yaml"
     shell:
         "cat {input.tsvs} > {output.tsv} 2> {log}"
 
