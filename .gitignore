@@ -9,3 +9,7 @@ Miniforge3-*.sh
 .env
 __pycache__/
 .pytest_cache/
+
+# datos de prueba si se versionan
+!tests/data/*.fastq.gz
+results_test/

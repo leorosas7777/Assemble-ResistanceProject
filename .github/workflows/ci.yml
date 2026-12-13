@@ -1,8 +1,9 @@
 name: CI
+
 on: [push, pull_request]
 
 jobs:
-  lint-dryrun:
+  lint:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -12,9 +13,53 @@ jobs:
       - uses: mamba-org/setup-micromamba@v2
         with:
           environment-file: environment.yml
-      - name: snakefmt
-        run: snakefmt --check workflow/
-      - name: lint
-        run: snakemake --lint -s workflow/Snakefile
-      - name: dry-run
-        run: snakemake -n -s workflow/Snakefile
+      - run: snakefmt --check workflow/
+      - run: snakemake --lint -s workflow/Snakefile
+      - run: snakemake -n -s workflow/Snakefile --configfile config/config_test.yaml
+
+  pipeline:
+    runs-on: ubuntu-latest
+    needs: lint
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+
+      - name: Preparar lecturas de prueba
+        run: |
+          mkdir -p data/raw
+          cp tests/data/TEST_1.fastq.gz tests/data/TEST_2.fastq.gz data/raw/
+
+      - name: Correr el pipeline hasta deteccion de AMR
+        run: |
+          snakemake -s workflow/Snakefile --configfile config/config_test.yaml \
+            --sdm conda --cores 2 results_test/amr/TEST.amrfinder.tsv
+
+      - name: Verificar que detecto blaNDM-1
+        run: |
+          cat results_test/amr/TEST.amrfinder.tsv
+          grep -q "blaNDM-1" results_test/amr/TEST.amrfinder.tsv
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: pipeline
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:latest

@@ -13,7 +13,7 @@ rule shovill:
         mem_gb=config["mem_gb"],
     params:
         outdir=OUTDIR + "/assembly/{sample}",
-        gsize="5.5M",
+        gsize=config.get("gsize", "5.5M"),
         depth=60,
         minlen=200,
     shell:
