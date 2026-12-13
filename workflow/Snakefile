@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 
 
@@ -19,8 +20,8 @@ include: "rules/db.smk"
 
 rule all:
     input:
-        OUTDIR + "/multiqc/multiqc_report.html",
-        OUTDIR + "/amr/amrfinder_all.tsv",
-        OUTDIR + "/mlst/mlst_all.tsv",
-        OUTDIR + "/kleborate",
-        OUTDIR + "/db/load.txt",
+        f"{OUTDIR}/multiqc/multiqc_report.html",
+        f"{OUTDIR}/amr/amrfinder_all.tsv",
+        f"{OUTDIR}/mlst/mlst_all.tsv",
+        f"{OUTDIR}/kleborate",
+        f"{OUTDIR}/db/load.txt",

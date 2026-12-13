@@ -1,15 +1,15 @@
 rule multiqc:
     input:
-        expand(OUTDIR + "/qc/{sample}.fastp.json", sample=SAMPLES),
-        expand(OUTDIR + "/quast/{sample}/report.tsv", sample=SAMPLES),
+        expand(f"{OUTDIR}/qc/{{sample}}.fastp.json", sample=SAMPLES),
+        expand(f"{OUTDIR}/quast/{{sample}}/report.tsv", sample=SAMPLES),
     output:
-        html=OUTDIR + "/multiqc/multiqc_report.html",
+        html=f"{OUTDIR}/multiqc/multiqc_report.html",
     log:
         "logs/multiqc.log",
     conda:
         "../envs/multiqc.yaml"
     params:
-        indir=OUTDIR,
-        outdir=OUTDIR + "/multiqc",
+        indir=lambda w: OUTDIR,
+        outdir=lambda w, output: os.path.dirname(output.html),
     shell:
         "multiqc {params.indir} -o {params.outdir} --force > {log} 2>&1"

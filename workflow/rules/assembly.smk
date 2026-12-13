@@ -1,9 +1,9 @@
 rule shovill:
     input:
-        r1=OUTDIR + "/qc/{sample}_1.fastq.gz",
-        r2=OUTDIR + "/qc/{sample}_2.fastq.gz",
+        r1=f"{OUTDIR}/qc/{{sample}}_1.fastq.gz",
+        r2=f"{OUTDIR}/qc/{{sample}}_2.fastq.gz",
     output:
-        fa=OUTDIR + "/assembly/{sample}/contigs.fa",
+        fa=f"{OUTDIR}/assembly/{{sample}}/contigs.fa",
     log:
         "logs/shovill/{sample}.log",
     conda:
@@ -12,7 +12,7 @@ rule shovill:
     resources:
         mem_gb=config["mem_gb"],
     params:
-        outdir=OUTDIR + "/assembly/{sample}",
+        outdir=lambda w, output: os.path.dirname(output.fa),
         gsize=config.get("gsize", "5.5M"),
         depth=60,
         minlen=200,
@@ -27,16 +27,16 @@ rule shovill:
 
 rule quast:
     input:
-        fa=OUTDIR + "/assembly/{sample}/contigs.fa",
+        fa=f"{OUTDIR}/assembly/{{sample}}/contigs.fa",
     output:
-        report=OUTDIR + "/quast/{sample}/report.tsv",
+        report=f"{OUTDIR}/quast/{{sample}}/report.tsv",
     log:
         "logs/quast/{sample}.log",
     conda:
         "../envs/quast.yaml"
     threads: 2
     params:
-        outdir=OUTDIR + "/quast/{sample}",
+        outdir=lambda w, output: os.path.dirname(output.report),
     shell:
         "quast.py {input.fa} -o {params.outdir} "
         "--threads {threads} --labels {wildcards.sample} > {log} 2>&1"
@@ -44,8 +44,10 @@ rule quast:
 
 rule rename_assembly:
     input:
-        OUTDIR + "/assembly/{sample}/contigs.fa",
+        f"{OUTDIR}/assembly/{{sample}}/contigs.fa",
     output:
-        OUTDIR + "/genomes/{sample}.fna",
+        f"{OUTDIR}/genomes/{{sample}}.fna",
+    log:
+        "logs/rename_assembly/{sample}.log",
     shell:
-        "cp {input} {output}"
+        "cp {input} {output} 2> {log}"

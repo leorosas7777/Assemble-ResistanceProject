@@ -1,8 +1,8 @@
 rule mlst:
     input:
-        fa=OUTDIR + "/genomes/{sample}.fna",
+        fa=f"{OUTDIR}/genomes/{{sample}}.fna",
     output:
-        tsv=OUTDIR + "/mlst/{sample}.tsv",
+        tsv=f"{OUTDIR}/mlst/{{sample}}.tsv",
     log:
         "logs/mlst/{sample}.log",
     conda:
@@ -13,18 +13,20 @@ rule mlst:
 
 rule mlst_summary:
     input:
-        tsvs=expand(OUTDIR + "/mlst/{sample}.tsv", sample=SAMPLES),
+        tsvs=expand(f"{OUTDIR}/mlst/{{sample}}.tsv", sample=SAMPLES),
     output:
-        tsv=OUTDIR + "/mlst/mlst_all.tsv",
+        tsv=f"{OUTDIR}/mlst/mlst_all.tsv",
+    log:
+        "logs/mlst_summary.log",
     shell:
-        "cat {input.tsvs} > {output.tsv}"
+        "cat {input.tsvs} > {output.tsv} 2> {log}"
 
 
 rule kleborate:
     input:
-        fas=expand(OUTDIR + "/genomes/{sample}.fna", sample=SAMPLES),
+        fas=expand(f"{OUTDIR}/genomes/{{sample}}.fna", sample=SAMPLES),
     output:
-        outdir=directory(OUTDIR + "/kleborate"),
+        outdir=directory(f"{OUTDIR}/kleborate"),
     log:
         "logs/kleborate.log",
     conda:

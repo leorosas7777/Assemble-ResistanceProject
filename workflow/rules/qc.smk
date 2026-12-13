@@ -3,10 +3,10 @@ rule fastp:
         r1="data/raw/{sample}_1.fastq.gz",
         r2="data/raw/{sample}_2.fastq.gz",
     output:
-        r1=OUTDIR + "/qc/{sample}_1.fastq.gz",
-        r2=OUTDIR + "/qc/{sample}_2.fastq.gz",
-        html=OUTDIR + "/qc/{sample}.fastp.html",
-        json=OUTDIR + "/qc/{sample}.fastp.json",
+        r1=f"{OUTDIR}/qc/{{sample}}_1.fastq.gz",
+        r2=f"{OUTDIR}/qc/{{sample}}_2.fastq.gz",
+        html=f"{OUTDIR}/qc/{{sample}}.fastp.html",
+        json=f"{OUTDIR}/qc/{{sample}}.fastp.json",
     log:
         "logs/fastp/{sample}.log",
     conda:

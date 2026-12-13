@@ -11,10 +11,10 @@ rule amrfinder_db:
 
 rule amrfinderplus:
     input:
-        fa=OUTDIR + "/genomes/{sample}.fna",
+        fa=f"{OUTDIR}/genomes/{{sample}}.fna",
         db=config["dbs"]["amrfinder"],
     output:
-        tsv=OUTDIR + "/amr/{sample}.amrfinder.tsv",
+        tsv=f"{OUTDIR}/amr/{{sample}}.amrfinder.tsv",
     log:
         "logs/amrfinder/{sample}.log",
     conda:
@@ -30,9 +30,11 @@ rule amrfinderplus:
 
 rule amr_summary:
     input:
-        tsvs=expand(OUTDIR + "/amr/{sample}.amrfinder.tsv", sample=SAMPLES),
+        tsvs=expand(f"{OUTDIR}/amr/{{sample}}.amrfinder.tsv", sample=SAMPLES),
     output:
-        tsv=OUTDIR + "/amr/amrfinder_all.tsv",
+        tsv=f"{OUTDIR}/amr/amrfinder_all.tsv",
+    log:
+        "logs/amr_summary.log",
     shell:
-        "head -1 {input.tsvs[0]} > {output.tsv}; "
-        "for f in {input.tsvs}; do tail -n +2 $f >> {output.tsv}; done"
+        "( head -1 {input.tsvs[0]} > {output.tsv}; "
+        "for f in {input.tsvs}; do tail -n +2 $f >> {output.tsv}; done ) 2> {log}"

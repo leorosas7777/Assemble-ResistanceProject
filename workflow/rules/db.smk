@@ -1,17 +1,17 @@
 rule db_load:
     input:
         samples=config["samples"],
-        amr=OUTDIR + "/amr/amrfinder_all.tsv",
-        kleborate=OUTDIR + "/kleborate",
-        genomes=expand(OUTDIR + "/genomes/{sample}.fna", sample=SAMPLES),
+        amr=f"{OUTDIR}/amr/amrfinder_all.tsv",
+        kleborate=f"{OUTDIR}/kleborate",
+        genomes=expand(f"{OUTDIR}/genomes/{{sample}}.fna", sample=SAMPLES),
     output:
-        touch=OUTDIR + "/db/load.txt",
+        touch=f"{OUTDIR}/db/load.txt",
     log:
         "logs/db_load.log",
     params:
-        genomes_dir=OUTDIR + "/genomes",
+        genomes_dir=lambda w, input: os.path.dirname(input.genomes[0]),
         db_dir=config["dbs"]["amrfinder"],
-        klebfile=OUTDIR + "/kleborate/klebsiella_pneumo_complex_output.txt",
+        klebfile=f"{OUTDIR}/kleborate/klebsiella_pneumo_complex_output.txt",
     shell:
         "python workflow/scripts/load_to_db.py "
         "--samples {input.samples} --amr {input.amr} "
