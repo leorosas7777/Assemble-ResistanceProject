@@ -13,9 +13,20 @@ jobs:
       - uses: mamba-org/setup-micromamba@v2
         with:
           environment-file: environment.yml
-      - run: snakefmt --check workflow/
-      - run: snakemake --lint -s workflow/Snakefile
-      - run: snakemake -n -s workflow/Snakefile --configfile config/config_test.yaml
+
+      - name: Preparar lecturas de prueba
+        run: |
+          mkdir -p data/raw
+          cp tests/data/TEST_1.fastq.gz tests/data/TEST_2.fastq.gz data/raw/
+
+      - name: Formato
+        run: snakefmt --check workflow/
+
+      - name: Lint
+        run: snakemake --lint -s workflow/Snakefile
+
+      - name: Dry-run
+        run: snakemake -n -s workflow/Snakefile --configfile config/config_test.yaml
 
   pipeline:
     runs-on: ubuntu-latest
@@ -34,12 +45,12 @@ jobs:
           mkdir -p data/raw
           cp tests/data/TEST_1.fastq.gz tests/data/TEST_2.fastq.gz data/raw/
 
-      - name: Correr el pipeline hasta deteccion de AMR
+      - name: Pipeline hasta deteccion de AMR
         run: |
           snakemake -s workflow/Snakefile --configfile config/config_test.yaml \
             --sdm conda --cores 2 results_test/amr/TEST.amrfinder.tsv
 
-      - name: Verificar que detecto blaNDM-1
+      - name: Verificar deteccion de blaNDM-1
         run: |
           cat results_test/amr/TEST.amrfinder.tsv
           grep -q "blaNDM-1" results_test/amr/TEST.amrfinder.tsv
