@@ -4,7 +4,7 @@ OUT=data/raw
 mkdir -p "$OUT"
 
 for ronda in 1 2 3 4; do
-  faltan=()
+  missing=()
   while read -r acc; do
     ok=1
     for r in 1 2; do
@@ -13,13 +13,13 @@ for ronda in 1 2 3 4; do
     done
     if [ "$ok" -ne 1 ]; then
       rm -f "$OUT/${acc}"_*.fastq.gz
-      faltan+=("$acc")
+      missing+=("$acc")
     fi
   done < <(tail -n +2 config/samples.tsv | cut -f1)
 
-  echo "=== Ronda $ronda: faltan ${#faltan[@]} muestras ==="
-  [ "${#faltan[@]}" -eq 0 ] && break
-  printf '%s\n' "${faltan[@]}" | xargs -P 3 -I{} fastq-dl --accession {} --outdir "$OUT"
+  echo "=== Round $ronda: missing ${#missing[@]} muestras ==="
+  [ "${#missing[@]}" -eq 0 ] && break
+  printf '%s\n' "${missing[@]}" | xargs -P 3 -I{} fastq-dl --accession {} --outdir "$OUT"
 done
 
-echo "Terminado. Archivos: $(ls "$OUT"/*.fastq.gz 2>/dev/null | wc -l)"
+echo "Done. Files: $(ls "$OUT"/*.fastq.gz 2>/dev/null | wc -l)"

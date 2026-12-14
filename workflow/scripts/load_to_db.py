@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Carga los resultados del pipeline a PostgreSQL de forma idempotente."""
+"""Idempotently load pipeline results into PostgreSQL."""
 import argparse, csv, glob, os, subprocess
 from pathlib import Path
 
@@ -84,7 +84,7 @@ def main():
     ap.add_argument("--samples", required=True)
     ap.add_argument("--amr", required=True)
     ap.add_argument("--kleborate", required=True)
-    ap.add_argument("--genomes", required=True, help="carpeta con los .fna")
+    ap.add_argument("--genomes", required=True, help="directory containing the .fna files")
     ap.add_argument("--db-dir", required=True)
     ap.add_argument("--label", default=None)
     ap.add_argument("--snakemake-version", default=None)
@@ -99,7 +99,7 @@ def main():
         dbv = Path(os.path.realpath(latest)).name
 
     with connect() as conn, conn.cursor() as cur:
-        # --- corrida ---
+        # --- pipeline run ---
         cur.execute(
             """INSERT INTO pipeline_runs (label, git_commit, snakemake_version)
                VALUES (%s, %s, %s)
@@ -109,7 +109,7 @@ def main():
         )
         run_id = cur.fetchone()[0]
 
-        # --- muestras ---
+        # --- samples ---
         for r in csv.DictReader(open(a.samples), delimiter="\t"):
             cur.execute(
                 """INSERT INTO samples (sample_id, biosample, year, country, city, read_count)
@@ -126,7 +126,7 @@ def main():
                 ),
             )
 
-        # --- ensamblajes ---
+        # --- assemblies ---
         for fna in sorted(glob.glob(f"{a.genomes}/*.fna")):
             s = Path(fna).stem
             st = assembly_stats(fna)
@@ -139,7 +139,7 @@ def main():
                 (s, run_id, st["n_contigs"], st["total_length"], st["n50"], st["gc_percent"]),
             )
 
-        # --- tipificacion ---
+        # --- typing ---
         rows = list(csv.DictReader(open(a.kleborate), delimiter="\t"))
         if rows:
             c = list(rows[0].keys())
@@ -168,7 +168,7 @@ def main():
                      int(vir) if vir else None, int(res) if res else None),
                 )
 
-        # --- hallazgos de AMRFinderPlus ---
+        # --- AMRFinderPlus hits ---
         cur.execute("DELETE FROM amrfinder_hits WHERE run_id = %s", (run_id,))
         rows = list(csv.DictReader(open(a.amr), delimiter="\t"))
         if rows:
@@ -207,7 +207,7 @@ def main():
     if a.touch:
         Path(a.touch).parent.mkdir(parents=True, exist_ok=True)
         Path(a.touch).write_text(f"run_id={run_id}\nlabel={label}\ndb={dbv}\n")
-    print(f"Cargado. run_id={run_id} label={label} db={dbv}")
+    print(f"Loaded. run_id={run_id} label={label} db={dbv}")
 
 
 if __name__ == "__main__":

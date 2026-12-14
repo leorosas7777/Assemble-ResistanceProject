@@ -68,11 +68,11 @@ CREATE TABLE IF NOT EXISTS phage_refs (
     ref_id       SERIAL PRIMARY KEY,
     k_locus      TEXT NOT NULL,
     k_type       TEXT,
-    agente       TEXT NOT NULL,
-    tipo_agente  TEXT,
-    evidencia    TEXT,
-    referencia   TEXT,
-    UNIQUE (k_locus, agente)
+    agent        TEXT NOT NULL,
+    agent_type   TEXT,
+    evidence     TEXT,
+    reference    TEXT,
+    UNIQUE (k_locus, agent)
 );
 
 CREATE INDEX IF NOT EXISTS idx_phage_refs_kl ON phage_refs(k_locus);
