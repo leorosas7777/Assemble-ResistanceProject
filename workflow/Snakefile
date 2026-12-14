@@ -16,6 +16,7 @@ include: "rules/qc.smk"
 include: "rules/assembly.smk"
 include: "rules/amr.smk"
 include: "rules/typing.smk"
+include: "rules/mge.smk"
 include: "rules/report.smk"
 include: "rules/db.smk"
 

@@ -1,64 +1,113 @@
-# Vigilancia genómica de resistencia antimicrobiana en *Klebsiella*
+# Genomic Surveillance of Antimicrobial Resistance in *Klebsiella*
 
-Pipeline reproducible en Snakemake que va de lecturas crudas a un reporte
-epidemiológico consultable: ensamblaje, tipificación, detección de genes de
-resistencia y virulencia, y carga a PostgreSQL para consultas de vigilancia.
+[![CI](https://github.com/leorosas7777/Assemble-ResistanceProject/actions/workflows/ci.yml/badge.svg)](https://github.com/leorosas7777/Assemble-ResistanceProject/actions/workflows/ci.yml)
 
-Caso de estudio: 66 aislados de *Klebsiella* resistente a carbapenémicos
-recolectados entre 2015 y 2019 en un hospital de tercer nivel en Lima, Perú
+A reproducible Snakemake pipeline that goes from raw sequencing reads to a
+queryable epidemiological report: assembly, typing, detection of resistance and
+virulence genes, mobile-element localization, and loading into PostgreSQL for
+surveillance queries.
+
+Case study: 66 carbapenem-resistant *Klebsiella* isolates collected between 2015
+and 2019 at a tertiary-care hospital in Lima, Peru
 ([BioProject PRJNA990326](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA990326)).
 
-## Qué responde
+## Questions it answers
 
-- ¿Qué clones circulan y cómo cambian en el tiempo?
-- ¿Qué genes de resistencia carga cada aislado y a qué antibióticos afectan?
-- ¿La resistencia se disemina por expansión clonal o por transferencia horizontal?
-- ¿Qué aislados combinan resistencia alta con virulencia alta?
+- Which clones circulate, and how does that change over time?
+- Which resistance genes does each isolate carry, and against which drugs?
+- Does resistance spread by clonal expansion or by horizontal transfer?
+- Which isolates combine high virulence with carbapenem resistance?
+- Which isolates have a documented phage or depolymerase candidate?
 
-## Resultados principales
+## Key findings
 
-**Reemplazo de carbapenemasa en 2017.** KPC-2 domina en 2015 y 2016
-(10/10 aislados); NDM-1 domina de 2017 en adelante (46/56). IMP-74 aparece
-solo en 2017, en cinco aislados.
+**Carbapenemase replacement in 2017.** KPC-2 dominates 2015-2016 (10/10
+isolates); NDM-1 dominates from 2017 onward (46/56). IMP-74 appears only during
+2017, in five isolates across four unrelated clones.
 
-**El mecanismo de diseminación también cambió.** En la era KPC, 9 de 10
-aislados pertenecen a un solo linaje (ST5688). En la era NDM, blaNDM-1
-aparece en 14 secuenciotipos distintos. El pico de 2017 (36 aislados) es
-policlonal, no un brote de un clon único. Esto sugiere que NDM-1 se disemina
-por un elemento móvil y no por transmisión clonal.
+**The dissemination mechanism also changed.** During the KPC era, 9 of 10
+isolates belong to a single lineage (ST5688). During the NDM era, `blaNDM-1` is
+found across 14 distinct sequence types. The 2017 peak (36 isolates) is
+polyclonal rather than a single-clone outbreak, which points to a mobile element
+rather than clonal transmission.
 
-**Tres taxones en la colección.** *K. pneumoniae*, *K. quasipneumoniae* subsp.
-*quasipneumoniae* (ST5688, portador de KPC-2) y *K. quasipneumoniae* subsp.
-*similipneumoniae* (ST1224). Se detectaron porque el esquema de MLST se dejó
-en autodetección en vez de forzarlo a *K. pneumoniae*.
+**Clinical significance of that shift.** KPC-2 is a serine carbapenemase and
+remains susceptible to modern inhibitor combinations; NDM-1 and IMP-74 are
+metallo-beta-lactamases and are not. The transition therefore represents a
+narrowing of treatment options, not merely a change of genotype.
 
-**Doble carbapenemasa.** ST11 y ST37 portan KPC-2 y NDM-1 simultáneamente.
+**Three taxa in the collection.** *K. pneumoniae*, *K. quasipneumoniae* subsp.
+*quasipneumoniae* (ST5688, the KPC-2 carrier) and *K. quasipneumoniae* subsp.
+*similipneumoniae* (ST1224). These were detected because the MLST scheme was
+left on auto-detection instead of being forced to *K. pneumoniae*.
 
-**Porinas truncadas.** Los clones mayoritarios acumulan truncaciones de porina
-junto a la carbapenemasa (`ompK36_S139WfsTer2` en ST45, `ompK35_W45Ter` en
-ST5688), combinación que eleva el nivel de resistencia.
+**Dual carbapenemase.** ST11 and ST37 carry KPC-2 and NDM-1 simultaneously.
 
-**Convergencia resistencia-virulencia.** SRR26291064 (ST147, KL64) combina
-puntaje de virulencia 3, carbapenemasa y 25 genes de resistencia.
+**Porin truncations.** The major clones accumulate porin-disrupting mutations
+alongside the carbapenemase (`ompK36_S139WfsTer2` in ST45, `ompK35_W45Ter` in
+ST5688), a combination that further raises resistance levels.
 
-## Arquitectura
+**Resistance-virulence convergence.** SRR26291064 (ST147, KL64) combines a
+virulence score of 3, a carbapenemase, and 25 resistance genes.
 
-![Reglas del pipeline](docs/rulegraph.svg)
+## Mobile elements and phage therapy candidates
 
-| Etapa | Herramienta |
+**Where resistance lives.** Across the six genomes analysed with geNomad,
+`blaKPC-2` was located on plasmid contigs in all three isolates carrying it, as
+was `blaIMP-74`. A single 118 kb conjugative plasmid carries eight resistance
+genes simultaneously (`sul1`, `sul2`, `qnrVC1`, `dfrA46`, `aac(6')-Ib-cr5`,
+`blaOXA-1`, `catB3`, `arr-3`). `blaNDM-1` remains unresolved: it falls on a
+5,032 bp contig, too short for confident classification. That is evidence of
+assembly fragmentation, not of chromosomal location — NDM-1 genetic
+environments are flanked by repeated insertion sequences that short reads cannot
+span. Resolving it would require long-read sequencing.
+
+**Phage candidates.** Capsule type determines which phage can adsorb. Cross-
+referencing the collection's capsule types against a manually curated table of
+phages and depolymerases reported in the literature
+(`data/reference/phage_depolymerases.tsv`):
+
+| Status | Isolates | Capsule types |
+|---|---|---|
+| Reported candidate available | 33 | KL9, KL21, KL54, KL60, KL62, KL64, KL114 |
+| No reported candidate | 27 | KL14, KL15, KL24, KL116, KL118, KL127, KL136, KL141, KL163 |
+| Capsule null | 5 | — |
+
+Coverage falls on the clones that matter most: the dominant lineage (ST45,
+KL62, 19 isolates) and the ST147 isolates (KL64), including the
+convergence isolate above, all have described agents. The gaps concentrate in
+KL127 (11 isolates of the ST5688 *K. quasipneumoniae* lineage) and KL15 (6
+isolates of ST11), both multidrug-resistant and without a described
+depolymerase.
+
+The five capsule-null isolates are reported separately because they lack the
+receptor entirely; capsule-dependent strategies do not apply to them.
+
+> **Caveat.** Listed candidates come from published literature on the capsule
+> type, not from predictions about these specific isolates. Actual
+> susceptibility additionally depends on post-adsorption defences (CRISPR,
+> restriction-modification systems) and requires experimental confirmation by
+> phagogram.
+
+## Architecture
+
+![Pipeline rules](docs/rulegraph.svg)
+
+| Stage | Tool |
 |---|---|
-| QC y recorte de lecturas | fastp |
-| Ensamblaje | Shovill (SKESA) |
-| Métricas de ensamblaje | QUAST |
-| Resistencia y virulencia | AMRFinderPlus (`--organism Klebsiella_pneumoniae --plus`) |
-| Tipificación MLST | mlst (esquema autodetectado) |
-| Especie, cápsula, virulencia | Kleborate v3 (`--preset kpsc`) |
-| Reporte agregado | MultiQC |
-| Almacenamiento y consultas | PostgreSQL 16 |
+| Read QC and trimming | fastp |
+| Assembly | Shovill (SKESA) |
+| Assembly metrics | QUAST |
+| Resistance and virulence | AMRFinderPlus (`--organism Klebsiella_pneumoniae --plus`) |
+| MLST typing | mlst (auto-detected scheme) |
+| Species, capsule, virulence | Kleborate v3 (`--preset kpsc`) |
+| Plasmids and prophages | geNomad |
+| Aggregate report | MultiQC |
+| Storage and queries | PostgreSQL 16 |
 
-## Cómo correrlo
+## Running it
 
-Requisitos: Docker, Miniforge, y unos 40 GB de disco.
+Requirements: Docker, Miniforge, and roughly 40 GB of free disk space.
 
 ```bash
 git clone https://github.com/leorosas7777/Assemble-ResistanceProject.git
@@ -67,14 +116,14 @@ cd Assemble-ResistanceProject
 mamba env create -f environment.yml
 mamba activate p2-amr
 
-cp .env.example .env          # ajusta la contraseña
-docker compose up -d          # PostgreSQL con el esquema aplicado
+cp .env.example .env          # set your own password
+docker compose up -d          # PostgreSQL with the schema applied
 
-./scripts/download_all.sh     # descarga los FASTQ desde ENA
+./scripts/download_all.sh     # fetch FASTQ files from ENA
 snakemake --cores 4 --sdm conda -s workflow/Snakefile
 ```
 
-Las consultas de vigilancia viven en `sql/queries/`:
+Surveillance queries live in `sql/queries/`:
 
 ```bash
 for q in sql/queries/*.sql; do
@@ -82,46 +131,52 @@ for q in sql/queries/*.sql; do
 done
 ```
 
-## Decisiones de diseño
+## Design decisions
 
-**Snakemake en vez de Nextflow.** La referencia del campo
-([Bactopia](https://doi.org/10.1128/mSystems.00190-20)) está escrita en
-Nextflow; este proyecto reimplementa el enfoque en Snakemake con reglas
-propias en lugar de ensamblar módulos existentes.
+**Snakemake rather than Nextflow.** The reference implementation in this space
+([Bactopia](https://doi.org/10.1128/mSystems.00190-20)) is written in Nextflow;
+this project reimplements the approach in Snakemake with purpose-written rules
+rather than assembling existing modules.
 
-**SKESA en vez de SPAdes.** SPAdes agotaba la memoria disponible (6 GB) al
-construir el índice de extensión. SKESA está diseñado para aislados
-bacterianos, usa menos memoria y es varias veces más rápido. Es el ensamblador
-del pipeline de Pathogen Detection de NCBI.
+**SKESA rather than SPAdes.** SPAdes exhausted the available memory (6 GB)
+during extension-index construction. SKESA is designed for bacterial isolates,
+uses less memory and is several times faster. It is the assembler used in NCBI's
+Pathogen Detection pipeline.
 
-**Esquema de MLST autodetectado.** Forzar `kpneumoniae` habría ocultado los
-15 aislados que no son *K. pneumoniae*.
+**Auto-detected MLST scheme.** Forcing `kpneumoniae` would have concealed the
+15 isolates that are not *K. pneumoniae*.
 
-**Trazabilidad en la base.** Cada hallazgo guarda la versión de la base de
-AMRFinderPlus y el identificador de corrida, de modo que los resultados son
-reproducibles y comparables entre ejecuciones.
+**Traceability in the database.** Every finding records the AMRFinderPlus
+database version and a run identifier, so results are reproducible and
+comparable across executions.
 
-**Una tabla para resistencia, estrés y virulencia.** AMRFinderPlus emite los
-tres tipos en el mismo formato; separarlos en tablas distintas habría
-duplicado estructura sin ganancia.
+**A single table for resistance, stress and virulence.** AMRFinderPlus emits all
+three in the same format; splitting them into separate tables would have
+duplicated structure for no benefit. A view exposes virulence separately.
 
-## Limitaciones
+**Reporting "indeterminate" rather than "chromosomal".** Genes on contigs
+shorter than 20 kb that geNomad cannot classify are reported as indeterminate.
+Absence of signal is not evidence of absence.
 
-- La fecha disponible en los metadatos públicos es solo el año, por lo que el
-  análisis temporal tiene resolución anual.
-- Un aislado quedó sin tipificación por Kleborate al caer fuera del complejo
-  *K. pneumoniae*.
-- Las observaciones de policlonalidad se basan en MLST; confirmarlas requeriría
-  un análisis filogenético basado en SNPs.
-- La asociación entre genes de resistencia y elementos móviles es una hipótesis
-  derivada de la distribución clonal, pendiente de verificar por localización
-  en contigs (trabajo en curso).
+## Validation
 
-## Validación
+The carbapenemase genes detected (KPC-2, NDM-1, IMP-74) match those reported in
+the original publication for this BioProject, as does the shift in dominant
+carbapenemase from 2017 onward.
 
-Los genes de carbapenemasa detectados (KPC-2, NDM-1, IMP-74) coinciden con los
-reportados en la publicación original del BioProject, al igual que el cambio de
-carbapenemasa dominante a partir de 2017.
+## Limitations
+
+- Public metadata provides only the collection year, so temporal analysis is at
+  annual resolution.
+- One isolate was not typed by Kleborate, falling outside the *K. pneumoniae*
+  species complex.
+- Polyclonality observations rest on MLST; confirming them would require
+  SNP-based phylogenetic analysis.
+- geNomad was run on a 6-genome subset rather than the full collection, for
+  compute reasons. The plasmid localization findings are therefore descriptive
+  rather than quantitative.
+- The phage candidate table is a manually curated literature snapshot, not an
+  exhaustive or automatically updated database.
 
 ## Stack
 

@@ -1,0 +1,12 @@
+k_locus	k_type	agente	tipo_agente	evidencia	referencia
+KL62	K62	K62-Dpo30	depolimerasa	validada	Pan et al. 2024, One Health Advances 2:5
+KL62	K62	depolimerasa K62-especifica	depolimerasa	validada	Pan et al. 2015, Antimicrob Agents Chemother, doi:10.1128/aac.03560-14
+KL64	K64	K64-ORF41 (fago SH-KP152410)	depolimerasa	validada	Wang et al., doi:10.3389/fmicb.2021.648063
+KL64	K64	fago PhiK64-1	fago	validada	Pan et al. 2017, J Virol, doi:10.1128/jvi.02457-16
+KL21	K21	fago PhiK64-1	fago	validada	Pan et al. 2017, J Virol, doi:10.1128/jvi.02457-16
+KL21	K21	fago K5	fago	validada	Volozhantsev et al. 2023, Int J Mol Sci, doi:10.3390/ijms242417288
+KL54	K54	Dep_C / Dep_Y / Dep_Z	depolimerasa	validada	2025, Microorganisms 13:1544, doi:10.3390/microorganisms13071544
+KL9	K9	depolimerasa K9	depolimerasa	catalogada	DepoCatalog 2025, doi:10.1101/2025.09.09.675204
+KL60	K60	depolimerasa K60	depolimerasa	catalogada	DepoCatalog 2025, doi:10.1101/2025.09.09.675204
+KL61	K61	depolimerasa K61	depolimerasa	catalogada	DepoCatalog 2025, doi:10.1101/2025.09.09.675204
+KL114	KL114	depolimerasa KL114	depolimerasa	catalogada	DepoCatalog 2025, doi:10.1101/2025.09.09.675204
